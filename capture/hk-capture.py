@@ -98,6 +98,29 @@ def commit_features_from_numstat(numstat: str, *, sha: str, spec_trailer: str | 
             event["task_id"] = task_id
     return event
 
+def _flatten_transcript_text(item: dict[str, Any]) -> str:
+    """Collect spec-relevant text from a Cursor or Claude transcript record.
+
+    Cursor nests content as ``{"role": ..., "message": {"content": [{"type": "text", ...}]}}``,
+    so the flat ``text``/``content`` lookups miss every spec reference. Only text
+    blocks are read; tool payloads are skipped to keep this to lengths and paths.
+    """
+    chunks: list[str] = []
+    stack: list[Any] = [item.get("message"), item.get("content")]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, str):
+            chunks.append(node)
+        elif isinstance(node, dict):
+            if node.get("type") == "text" and isinstance(node.get("text"), str):
+                chunks.append(node["text"])
+            else:
+                stack.extend(node.get(key) for key in ("content", "message", "text"))
+        elif isinstance(node, list):
+            stack.extend(node)
+    return "\n".join(part for part in chunks if part)
+
+
 def summarize_transcript(lines: list[str], *, source: str = "local_extractor", session_key: str = "",) -> dict[str, Any]:
     turns = 0
     reprompts = 0
@@ -123,6 +146,8 @@ def summarize_transcript(lines: list[str], *, source: str = "local_extractor", s
             text = item.get("text") if isinstance(item.get("text"), str) else ""
             if not text and isinstance(item.get("content"), str):
                         text = item["content"]
+            if not text:
+                        text = _flatten_transcript_text(item)
             stamp = item.get("timestamp") or item.get("occurred_at")
             if isinstance(stamp, str) and stamp:
                         if first_at is None:
