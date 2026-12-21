@@ -2,9 +2,9 @@
 
 ## Acceptance criteria
 
-<!-- Check only the AC ids this branch actually satisfies. One test per AC. -->
+<!-- Check only the AC ids this branch actually satisfies, and name the test that covers each one. -->
 
-- [ ] AC-EXAMPLE
+- [ ] `AC-...` — covered by `tests/test_....py`
 
 ## Traceability
 
