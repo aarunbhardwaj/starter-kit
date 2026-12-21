@@ -1,15 +1,18 @@
 """HTTP routes for the handoff service."""
 
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from handoff.models import Handoff, HandoffCreate
-from handoff.store import connect, init_db, insert_handoff
+from handoff.store import connect, init_db, insert_handoff, query_handoffs
 
 router = APIRouter()
+SEVERITIES = {"info", "warning", "critical"}
+DEFAULT_LIMIT = 20
 
 
 def get_conn(request: Request):
@@ -36,3 +39,40 @@ def create_handoff(
 ) -> Handoff:
     """Store a validated handoff (REQ-HANDOFF-CREATE-1, REQ-HANDOFF-CREATE-2)."""
     return insert_handoff(conn, payload)
+
+
+def parse_instant(value: str) -> datetime:
+    """Parse an ISO-8601 instant, rejecting anything malformed with a 400."""
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="invalid time parameter") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+@router.get("/handoffs")
+def list_handoffs(
+    conn: Annotated[sqlite3.Connection, Depends(get_conn)],
+    limit: int = DEFAULT_LIMIT,
+    severity: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
+) -> list[Handoff]:
+    """List handoffs newest-first with optional filters (REQ-HANDOFF-LIST-1)."""
+    if limit < 1 or limit > 100:
+        raise HTTPException(status_code=400, detail="invalid limit")
+    if severity is not None and severity not in SEVERITIES:
+        raise HTTPException(status_code=400, detail="invalid severity")
+    since_at = parse_instant(since) if since is not None else None
+    until_at = parse_instant(until) if until is not None else None
+    if since_at is not None and until_at is not None and since_at > until_at:
+        raise HTTPException(status_code=400, detail="invalid time window")
+    return query_handoffs(
+        conn,
+        limit=limit,
+        severity=severity,
+        since=since_at,
+        until=until_at,
+    )
