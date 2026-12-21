@@ -15,7 +15,7 @@ A teammate ending a focus block records who they are, how severe the note is, an
 
 ## Acceptance criteria
 
-- AC-HANDOFF-CREATE-1 A `POST /handoffs` with `author_id`, `severity`, and `summary` all valid returns HTTP 201, the body contains a non-empty `id`, and a subsequent `GET /handoffs` returns exactly one row whose `id` matches that response.
+- AC-HANDOFF-CREATE-1 A `POST /handoffs` with `author_id`, `severity`, and `summary` all valid returns HTTP 201, the body contains a non-empty `id`, and a direct read of the `handoffs` table returns exactly one row whose `id` matches that response.
 - AC-HANDOFF-CREATE-2 A `POST /handoffs` omitting `summary` returns HTTP 400 and the stored row count is unchanged at 0.
 - AC-HANDOFF-CREATE-3 A `POST /handoffs` with `severity` set to `urgent` returns HTTP 400 and the stored row count is unchanged at 0.
 
@@ -44,3 +44,5 @@ None.
 ## Amendments
 
 2026-12-21 — Initial approved contract for this event window.
+
+2026-12-21 — Review amendment for PR #4. AC-HANDOFF-CREATE-1 previously required a readback via `GET /handoffs`, but this spec declares the list endpoint out of scope, so the criterion depended on Task 2 and was not independently verifiable. AC-1 now reads the `handoffs` table directly, which Task 1 owns. No requirement was added or removed.

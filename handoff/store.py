@@ -13,10 +13,16 @@ DEFAULT_DB = Path("data/handoffs.db")
 
 
 def connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
-    """Open a connection, creating the parent directory when missing."""
+    """Open a connection, creating the parent directory when missing.
+
+    ``check_same_thread=False`` is required because FastAPI runs the sync
+    ``get_conn`` dependency and the sync endpoint body on different threadpool
+    workers. Each connection is request-scoped and closed in ``get_conn``, so it
+    is never shared between concurrent requests.
+    """
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
