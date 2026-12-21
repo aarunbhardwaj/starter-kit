@@ -20,4 +20,4 @@ Backlog order: Task 1, then Task 2, then Task 3, then Task 4.
 | specs/handoff-create.md | AC-HANDOFF-CREATE-1,AC-HANDOFF-CREATE-2,AC-HANDOFF-CREATE-3 | M | 2 | task-c7db82263cbb | | registered |
 | specs/handoff-list.md | AC-HANDOFF-LIST-1,AC-HANDOFF-LIST-2,AC-HANDOFF-LIST-3 | M | 2 | task-98ceac8b0d32 | | registered |
 | specs/handoff-export.md | AC-HANDOFF-EXPORT-1,AC-HANDOFF-EXPORT-2 | S | 3 | task-66d7fd55c91c | | registered |
-| specs/handoff-ui.md | AC-HANDOFF-UI-1,AC-HANDOFF-UI-2 | L | 2 | | | |
+| specs/handoff-ui.md | AC-HANDOFF-UI-1,AC-HANDOFF-UI-2 | L | 3 | task-de0f915658bd | | registered |

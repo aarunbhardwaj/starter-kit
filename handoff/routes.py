@@ -6,10 +6,11 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.responses import HTMLResponse, Response
 
 from handoff.models import Handoff, HandoffCreate
 from handoff.store import connect, init_db, insert_handoff, query_handoffs
+from handoff.ui import render_page
 
 router = APIRouter()
 SEVERITIES = {"info", "warning", "critical"}
@@ -31,6 +32,13 @@ def get_conn(request: Request):
 def health() -> dict[str, str]:
     """Liveness probe used by DEPLOY.md smoke checks."""
     return {"status": "ok"}
+
+
+@router.get("/", response_class=HTMLResponse)
+def index(conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> HTMLResponse:
+    """Serve the single page with the current list rendered (REQ-HANDOFF-UI-1)."""
+    rows = query_handoffs(conn, limit=DEFAULT_LIMIT)
+    return HTMLResponse(render_page(rows))
 
 
 @router.post("/handoffs", status_code=201)
