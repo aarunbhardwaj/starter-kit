@@ -2,7 +2,7 @@
 
 ## Status
 
-draft
+approved
 
 ## Intent
 
@@ -40,4 +40,4 @@ None.
 
 ## Amendments
 
-None.
+2026-12-22 — Approved for this event window after review against the implemented tests.
