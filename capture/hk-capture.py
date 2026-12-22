@@ -120,7 +120,6 @@ def _flatten_transcript_text(item: dict[str, Any]) -> str:
             stack.extend(node)
     return "\n".join(part for part in chunks if part)
 
-
 def summarize_transcript(lines: list[str], *, source: str = "local_extractor", session_key: str = "",) -> dict[str, Any]:
     turns = 0
     reprompts = 0
