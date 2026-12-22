@@ -20,3 +20,4 @@ for this window.
 | --- | --- | --- | --- | --- | --- | --- |
 | specs/handoff-create.md | AC-HANDOFF-CREATE-1,AC-HANDOFF-CREATE-2,AC-HANDOFF-CREATE-3 | M | 2 | task-2ca0c29f4825 | | registered |
 | specs/handoff-list.md | AC-HANDOFF-LIST-1,AC-HANDOFF-LIST-2,AC-HANDOFF-LIST-3 | M | 2 | task-4b621861005e | | registered |
+| specs/handoff-export.md | AC-HANDOFF-EXPORT-1,AC-HANDOFF-EXPORT-2 | S | 3 | task-a75360b48fd1 | | registered |
