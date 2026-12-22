@@ -1,15 +1,17 @@
-# Pull request scaffold
+# Pull request
 
-Server prompt-bundle scaffold for team repository use. Explicit links qualify
-only with a filled provider key/URL or immutable provider back-link. Branch-name
-or free-text similarity does not qualify.
+## Summary
+
+Describe the change in two or three sentences. Name the spec it implements and the registration id if the task was registered.
 
 ## Acceptance criteria
 
-- [ ] FILL: AC-EXAMPLE-1 — checklist row placeholder only
+Check only the criteria this PR actually satisfies, and name the test that proves each one.
+
+- [ ] AC-EXAMPLE-1 — what was verified, and the test that proves it
 
 ## Traceability
 
-Work item: FILL: provider work-item key or URL when explicitly linked
+Work item: N/A - hackathon repo only
 
-Not in spec: FILL: out-of-spec note placeholder (one line)
+Not in spec: one honest line describing any deviation, or "None".

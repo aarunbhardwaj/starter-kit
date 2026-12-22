@@ -43,9 +43,20 @@ def create_handoff(
 
 
 def parse_instant(value: str) -> datetime:
-    """Parse an ISO-8601 instant, rejecting anything malformed with a 400."""
+    """Parse an ISO-8601 instant, rejecting anything malformed with a 400.
+
+    A ``+`` offset arrives as a space when the caller does not percent-encode
+    the query string, so ``2026-12-22T00:00:00+00:00`` reaches us as
+    ``2026-12-22T00:00:00 00:00``. Both forms are valid ISO-8601 and both must
+    parse; only the trailing offset position is repaired, so a genuinely
+    malformed value still fails.
+    """
+    candidate = value.strip()
+    head, sep, tail = candidate.rpartition(" ")
+    if sep and len(tail) == 5 and tail[2] == ":" and tail[:2].isdigit() and tail[3:].isdigit():
+        candidate = f"{head}+{tail}"
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(candidate.replace("Z", "+00:00"))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="invalid time parameter") from exc
     if parsed.tzinfo is None:
