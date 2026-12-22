@@ -57,3 +57,20 @@ def test_ac_handoff_export_2_empty_window_returns_title_and_no_bullets(client):
     assert "# Shift briefing" in response.text
     assert "Period:" in response.text
     assert bullets(response.text) == []
+
+
+def test_unencoded_plus_offset_is_accepted(client):
+    """A raw +00:00 offset arrives as a space and must still parse.
+
+    Regression test: live curl against the running service sent
+    ``since=2026-12-22T00:00:00+00:00`` and got a 400 because query decoding
+    turns ``+`` into a space. pytest passed because it percent-encoded the
+    value, so this case is asserted at the parser boundary instead.
+    """
+    from handoff.routes import parse_instant
+
+    parsed = parse_instant("2026-12-22T00:00:00 00:00")
+
+    assert parsed.isoformat() == "2026-12-22T00:00:00+00:00"
+    assert parse_instant("2026-12-22T00:00:00+00:00") == parsed
+    assert parse_instant("2026-12-22T00:00:00Z") == parsed
