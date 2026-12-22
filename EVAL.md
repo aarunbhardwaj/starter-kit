@@ -19,3 +19,4 @@ for this window.
 | spec_path | ac_ids | size | clarity | task_id | arm | registration_result |
 | --- | --- | --- | --- | --- | --- | --- |
 | specs/handoff-create.md | AC-HANDOFF-CREATE-1,AC-HANDOFF-CREATE-2,AC-HANDOFF-CREATE-3 | M | 2 | task-2ca0c29f4825 | | registered |
+| specs/handoff-list.md | AC-HANDOFF-LIST-1,AC-HANDOFF-LIST-2,AC-HANDOFF-LIST-3 | M | 2 | task-4b621861005e | | registered |
